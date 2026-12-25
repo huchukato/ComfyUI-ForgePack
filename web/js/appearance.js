@@ -1,0 +1,39 @@
+import { app } from "/scripts/app.js";
+
+// ForgeDetailer node branding — Forge family look (ForgeHub accent).
+
+const THEME = { nodeColor: "#342b63", nodeBgColor: "#221c3f", width: 340 };
+const FORGE_NODES = new Set(["ForgeDetailer", "ForgeHiRes", "ForgeRIFE", "ForgeUpscale", "ForgeVideoResolution"]);
+
+app.registerExtension({
+    name: "ForgePack.BrandColors",
+
+    beforeRegisterNodeDef(nodeType, nodeData) {
+        if (!FORGE_NODES.has(nodeData?.name)) return;
+        const orig = nodeType.prototype.onNodeCreated;
+        nodeType.prototype.onNodeCreated = function () {
+            const ret = orig?.apply(this, arguments);
+            if (!this.color) this.color = THEME.nodeColor;
+            if (!this.bgcolor) this.bgcolor = THEME.nodeBgColor;
+            this.size = this.size || [THEME.width, 80];
+            this.size[0] = Math.max(this.size[0], THEME.width);
+            return ret;
+        };
+        const origConfigure = nodeType.prototype.onConfigure;
+        nodeType.prototype.onConfigure = function () {
+            const ret = origConfigure?.apply(this, arguments);
+            this.color = THEME.nodeColor;
+            this.bgcolor = THEME.nodeBgColor;
+            return ret;
+        };
+    },
+});
+
+const STYLE_ID = "pvr-node-styles";
+if (!document.getElementById(STYLE_ID)) {
+    const link = document.createElement("link");
+    link.id = STYLE_ID;
+    link.rel = "stylesheet";
+    link.href = new URL("../css/pvr_nodes.css", import.meta.url).href;
+    document.head.appendChild(link);
+}
