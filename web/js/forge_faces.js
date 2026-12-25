@@ -30,7 +30,7 @@ const FACES = {
             { name: "denoise" },
         ],
         seed: true,
-        settings: ["upscale_method", "steps", "cfg", "sampler_name", "scheduler"],
+        settings: ["upscale_model", "upscale_method", "steps", "cfg", "sampler_name", "scheduler"],
     },
     ForgeRIFE: {
         head: [

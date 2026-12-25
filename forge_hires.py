@@ -1,11 +1,22 @@
 import torch
 
+import folder_paths
 import comfy.samplers
 import comfy.utils
 import nodes
+from comfy_extras import nodes_upscale_model
 
 _PIXEL_METHODS = ["lanczos", "bicubic", "bilinear", "area", "nearest-exact"]
 _LATENT_METHODS = {"bilinear": "bilinear", "area": "area", "nearest-exact": "nearest-exact", "bicubic": "bicubic"}
+
+_UPSCALE_CACHE = {}
+
+
+def _upscale_model(name):
+    if name not in _UPSCALE_CACHE:
+        res = nodes_upscale_model.UpscaleModelLoader.execute(name)
+        _UPSCALE_CACHE[name] = res.result[0] if hasattr(res, "result") else res[0]
+    return _UPSCALE_CACHE[name]
 
 
 class ForgeHiRes:
@@ -19,7 +30,9 @@ class ForgeHiRes:
                 "positive": ("CONDITIONING",),
                 "negative": ("CONDITIONING",),
                 "scale": ("FLOAT", {"default": 1.5, "min": 1.0, "max": 4.0, "step": 0.05}),
-                "upscale_in": (["pixel", "latent"],),
+                "upscale_in": (["pixel", "latent", "model"],),
+                "upscale_model": (folder_paths.get_filename_list("upscale_models") or ["(no upscale model found)"],
+                                  {"tooltip": "ESRGAN-style model (e.g. 4xUltrasharp); used when upscale_in is 'model'."}),
                 "upscale_method": (_PIXEL_METHODS,),
                 "denoise": ("FLOAT", {"default": 0.4, "min": 0.0, "max": 1.0, "step": 0.01}),
                 "steps": ("INT", {"default": 12, "min": 1, "max": 10000}),
@@ -34,13 +47,18 @@ class ForgeHiRes:
     FUNCTION = "hires"
     CATEGORY = "Forge"
 
-    def hires(self, image, model, vae, positive, negative, scale, upscale_in, upscale_method,
-              denoise, steps, cfg, sampler_name, scheduler, seed):
+    def hires(self, image, model, vae, positive, negative, scale, upscale_in, upscale_model,
+              upscale_method, denoise, steps, cfg, sampler_name, scheduler, seed):
         B, H, W, _ = image.shape
         nw = max(8, round(W * scale / 8) * 8)
         nh = max(8, round(H * scale / 8) * 8)
 
-        if upscale_in == "latent":
+        if upscale_in == "model":
+            um = _upscale_model(upscale_model)
+            res = nodes_upscale_model.ImageUpscaleWithModel.execute(um, image)
+            up = res.result[0] if hasattr(res, "result") else res[0]
+            latent = {"samples": vae.encode(up)}
+        elif upscale_in == "latent":
             samples = vae.encode(image)
             method = _LATENT_METHODS.get(upscale_method, "bilinear")
             c = vae.spacial_compression_decode()
