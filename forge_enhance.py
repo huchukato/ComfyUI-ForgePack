@@ -1,7 +1,7 @@
 from .forge_rife import ForgeRIFE, _model_list as _rife_list
 from .forge_upscale import ForgeUpscale, _model_list as _vsr_list, _vae_list
 
-MODES = ["24 FPS", "24 FPS + Upscale", "48 FPS (RIFE)", "48 FPS + Upscale (RIFE)"]
+MODES = ["Passthrough", "Upscale", "RIFE", "Upscale + RIFE"]
 
 
 class ForgeEnhance:
@@ -11,7 +11,7 @@ class ForgeEnhance:
     def INPUT_TYPES(cls):
         return {
             "required": {
-                "mode": (MODES, {"default": "48 FPS + Upscale (RIFE)"}),
+                "mode": (MODES, {"default": "Upscale + RIFE"}),
                 "images": ("IMAGE",),
                 "upscale_model": (_vsr_list(),),
                 "upscale_vae": (_vae_list(),),
@@ -35,8 +35,8 @@ class ForgeEnhance:
     def enhance(self, mode, images, upscale_model, upscale_vae, detail, seed,
                 rife_model, multiplier, multiplier_list=""):
         out = images
-        if "Upscale" in mode:
+        if mode in ("Upscale", "Upscale + RIFE"):
             out = ForgeUpscale().upscale(True, out, upscale_model, upscale_vae, detail, seed)[0]
-        if "RIFE" in mode:
+        if mode in ("RIFE", "Upscale + RIFE"):
             out = ForgeRIFE().vfi(True, out, rife_model, multiplier, multiplier_list)[0]
         return (out,)
