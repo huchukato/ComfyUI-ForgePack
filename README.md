@@ -29,6 +29,7 @@ Upscale + second-pass sampler in one node (replaces `easy hiresFix` / `fullkSamp
 
 Frame interpolation in a single node — no separate model loader. Uses the core RIFE/FILM (`FrameInterpolate`) path.
 
+- `enabled`: off = passthrough (input returned untouched, model never loaded — works headless, unlike frontend bypass)
 - `model`: any checkpoint in `models/frame_interpolation` (e.g. `rife_v4.26.safetensors`), lazy-loaded and cached
 - `multiplier`: uniform interpolation factor (2 = double the frame rate)
 - `multiplier_list` (optional): per-pair schedule, comma-separated (`2,2,4,4,2`) — overrides `multiplier`
@@ -37,10 +38,31 @@ Frame interpolation in a single node — no separate model loader. Uses the core
 
 RelayVSR video upscale collapsed into one node (replaces the UNETLoader → RelayVSRConditioning → KSampler → VSRDecode chain). No TensorRT, no engine builds.
 
+- `enabled`: off = passthrough (same headless semantics as Forge RIFE)
 - `model`: a RelayVSR checkpoint in `models/diffusion_models` (e.g. `relayvsr_x2_lightx2v_int8_convrot.safetensors`)
 - `vae`: the RelayVSR flash VAE in `models/vae` (e.g. `relayvsr_flash_vae_x2_fp32.safetensors`)
 - `detail`: how much decoded detail is kept vs the bicubic base (1 = full model output)
 - Internally runs a single euler/simple step at cfg 1, exactly like the core RelayVSR workflow
+
+### Forge Sampler
+
+All-in-one sampler: checkpoint, CLIP text encodes and VAE decode live inside the node.
+
+- `ckpt_name` + `positive_prompt`/`negative_prompt` widgets replace Load Checkpoint + 2× CLIPTextEncode + VAE Decode
+- Optional `model`/`vae`/`positive`/`negative`/`latent` sockets override the internals — wire them and `ckpt_name` isn't even loaded
+- `latent` input for img2img-style flows; otherwise an empty latent from `width`/`height`/`batch_size`
+- Output: `IMAGE` (decoded internally)
+
+### Forge Enhance
+
+Upscale → frame interpolation as one switchable stage. `mode` picks what runs:
+
+- `Passthrough` — both off, input returned untouched
+- `Upscale` — RelayVSR only
+- `RIFE` — interpolation only
+- `Upscale + RIFE` — both, in that order
+
+Fps-agnostic: works for 24→48 (MiniMax H3), 25→50 (LTX), or anything `multiplier` produces.
 
 ## Install
 
