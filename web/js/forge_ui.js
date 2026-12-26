@@ -376,3 +376,61 @@ export function fxGroupWidgets(node, container, sectionTitle, names) {
     container.append(el);
     return () => mirrors.forEach((m) => m.sync());
 }
+
+/**
+ * Inline Lucide icon from this pack's web/icons/ dir (copied per-pack).
+ * Returns a span that fills asynchronously; SVGs inherit currentColor.
+ */
+const _fxIconCache = {};
+export function fxIcon(name, size) {
+    const span = document.createElement("span");
+    span.className = "fx-icon";
+    if (size) span.style.setProperty("--fx-icon-size", `${size}px`);
+    if (!_fxIconCache[name]) {
+        _fxIconCache[name] = fetch(new URL(`../icons/${name}.svg`, import.meta.url))
+            .then((r) => (r.ok ? r.text() : ""))
+            .catch(() => "");
+    }
+    _fxIconCache[name].then((svg) => {
+        if (svg) span.innerHTML = svg;
+    });
+    return span;
+}
+
+/** Icon button; label optional (icon-only when omitted). cls: "primary", "on". */
+export function fxIconButton(icon, title, onClick, cls = "", label) {
+    const b = fxEl("button", `fx-icon-btn${cls ? " " + cls : ""}`);
+    b.type = "button";
+    if (title) b.title = title;
+    b.append(fxIcon(icon));
+    if (label) b.append(fxEl("span", "", label));
+    if (onClick) b.onclick = onClick;
+    return b;
+}
+
+/** Pill chip; onClick receives (chip). Toggle handled by caller via .on. */
+export function fxChip(label, onClick) {
+    const c = fxEl("button", "fx-chip", label);
+    c.type = "button";
+    if (onClick) c.onclick = () => onClick(c);
+    return c;
+}
+
+/**
+ * Single-select res list: rows of {label, dims} — matches fxResRow styling.
+ * onPick(item) fires on click; call ret.set(label) to mark the active row.
+ */
+export function fxResList(items, onPick) {
+    const list = fxEl("div", "fx-reslist");
+    const rows = items.map((it) => {
+        const r = fxEl("button", "fx-resrow");
+        r.type = "button";
+        r.append(fxEl("span", "", it.label), fxEl("span", "fx-resdims", it.dims ?? ""));
+        r.onclick = () => onPick(it);
+        r.dataset.v = it.label;
+        list.append(r);
+        return r;
+    });
+    list.set = (label) => rows.forEach((r) => r.classList.toggle("on", r.dataset.v === label));
+    return list;
+}

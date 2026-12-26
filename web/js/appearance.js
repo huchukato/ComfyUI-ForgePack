@@ -2,8 +2,8 @@ import { app } from "/scripts/app.js";
 
 // ForgeDetailer node branding — Forge family look (ForgeHub accent).
 
-const THEME = { nodeColor: "#342b63", nodeBgColor: "#221c3f", width: 340 };
-const FORGE_NODES = new Set(["ForgeDetailer", "ForgeHiRes", "ForgeRIFE", "ForgeUpscale", "ForgeVideoResolution"]);
+const THEME = { nodeColor: "#453a86", nodeBgColor: "#1c1530", width: 340 };
+const FORGE_NODES = new Set(["ForgeDetailer", "ForgeHiRes", "ForgeRIFE", "ForgeUpscale", "ForgeVideoResolution", "ForgeSampler"]);
 
 app.registerExtension({
     name: "ForgePack.BrandColors",

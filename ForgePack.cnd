@@ -1,0 +1,864 @@
+{
+  "version": "1.0",
+  "name": "ForgePack",
+  "packName": "ComfyUI-ForgePack",
+  "nodes": [
+    {
+      "id": "4ee6a1da-4bbc-45fa-9dc3-6aef350382bd",
+      "internalName": "ForgeSampler",
+      "displayName": "Forge Sampler",
+      "category": "Forge",
+      "description": "",
+      "inputs": [
+        {
+          "id": "398404ea-5a76-4e1b-911b-d08db571732e",
+          "name": "model",
+          "type": "MODEL",
+          "required": true,
+          "forceInput": true
+        },
+        {
+          "id": "7e34f096-5466-4535-84e7-1ac40fafa661",
+          "name": "vae",
+          "type": "VAE",
+          "required": true,
+          "forceInput": true
+        },
+        {
+          "id": "778ed64c-e4dc-4996-8119-49db803f3034",
+          "name": "positive",
+          "type": "CONDITIONING",
+          "required": true,
+          "forceInput": true
+        },
+        {
+          "id": "ef8a9c1f-2297-41e9-9984-43638df4fdab",
+          "name": "negative",
+          "type": "CONDITIONING",
+          "required": true,
+          "forceInput": true
+        },
+        {
+          "id": "0ecc1fb4-961a-4530-99b1-5167104e5e94",
+          "name": "width",
+          "type": "INT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 832,
+            "min": 64,
+            "max": 8192,
+            "step": 8
+          }
+        },
+        {
+          "id": "c1aecada-97c1-4983-a177-6b0277024e91",
+          "name": "height",
+          "type": "INT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 1216,
+            "min": 64,
+            "max": 8192,
+            "step": 8
+          }
+        },
+        {
+          "id": "328f04fb-27ee-4c99-b5e1-0aa156845109",
+          "name": "batch_size",
+          "type": "INT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 1,
+            "min": 1,
+            "max": 64
+          }
+        },
+        {
+          "id": "101cde8d-96d6-441f-9379-b0da42f2fa8b",
+          "name": "steps",
+          "type": "INT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 20,
+            "min": 1,
+            "max": 10000
+          }
+        },
+        {
+          "id": "bf5bdbc1-e461-4e29-830b-b008ec30791f",
+          "name": "cfg",
+          "type": "FLOAT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 5,
+            "min": 0,
+            "max": 100,
+            "step": 0.1
+          }
+        },
+        {
+          "id": "131423c0-3ffe-48cb-bea8-4a12e8219eec",
+          "name": "denoise",
+          "type": "FLOAT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01
+          }
+        },
+        {
+          "id": "4c8f1e69-ffb0-4425-b759-21185128217c",
+          "name": "seed",
+          "type": "INT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "id": "4f0a05ab-899e-4d2c-89de-235ce2b24562",
+          "name": "image",
+          "type": "IMAGE",
+          "required": false,
+          "forceInput": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "a95951c7-2851-400c-9f84-4460522fad18",
+          "name": "image",
+          "type": "IMAGE"
+        },
+        {
+          "id": "5ad9cbbd-579b-48ac-a7a4-b61ecbf0406b",
+          "name": "latent",
+          "type": "LATENT"
+        }
+      ],
+      "functionName": "generate",
+      "isOutputNode": false,
+      "isInputNode": false,
+      "validateInputs": false,
+      "isChangedMode": "none",
+      "executeBody": "                 sampler_name, scheduler, denoise, seed, image=None):\n        if image is not None:\n            latent = {\"samples\": vae.encode(image)}\n        else:\n            device = comfy.model_management.intermediate_device()\n            latent = {\"samples\": torch.zeros([batch_size, 4, height // 8, width // 8], device=device)}\n        sampled = nodes.common_ksampler(model, seed, steps, cfg, sampler_name,\n                                        scheduler, positive, negative, latent, denoise=denoise)[0]\n        return (vae.decode(sampled[\"samples\"]), sampled)",
+      "usePackFolder": true,
+      "face": {
+        "enabled": true,
+        "head": [
+          {
+            "name": "width"
+          },
+          {
+            "name": "height"
+          },
+          {
+            "name": "steps"
+          },
+          {
+            "name": "cfg"
+          },
+          {
+            "name": "seed"
+          }
+        ],
+        "settings": [
+          "denoise",
+          "batch_size"
+        ],
+        "seed": false,
+        "theme": {
+          "bg": "#2a2a2a",
+          "field": "#141414",
+          "fontSize": 14
+        }
+      }
+    },
+    {
+      "id": "afb0148a-d744-4d10-b33b-9a291f695487",
+      "internalName": "ForgeSeed",
+      "displayName": "Forge Seed",
+      "category": "Forge",
+      "description": "",
+      "inputs": [
+        {
+          "id": "7f782cc7-7f3a-402f-bab1-d2d30bfa0d80",
+          "name": "seed",
+          "type": "INT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 0,
+            "min": 0,
+            "max": 0
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "id": "eafd23b5-160d-49ef-aeeb-e87b573ba987",
+          "name": "seed",
+          "type": "INT"
+        }
+      ],
+      "functionName": "get",
+      "isOutputNode": true,
+      "isInputNode": false,
+      "validateInputs": false,
+      "isChangedMode": "none",
+      "executeBody": "        return (seed,)",
+      "usePackFolder": true
+    },
+    {
+      "id": "575507bd-0ace-4d02-a128-e842493d12c5",
+      "internalName": "ForgeHiRes",
+      "displayName": "Forge HiRes",
+      "category": "Forge",
+      "description": "",
+      "inputs": [
+        {
+          "id": "c9fca663-28f1-45f9-a846-9bb5fd64ca5c",
+          "name": "image",
+          "type": "IMAGE",
+          "required": true,
+          "forceInput": true
+        },
+        {
+          "id": "06cf8ae0-14ee-40cc-8e69-9077fb9d0f1c",
+          "name": "model",
+          "type": "MODEL",
+          "required": true,
+          "forceInput": true
+        },
+        {
+          "id": "d2c710f0-a2f6-4341-925d-9d1e6c5f937c",
+          "name": "vae",
+          "type": "VAE",
+          "required": true,
+          "forceInput": true
+        },
+        {
+          "id": "f0275dd2-c054-4b83-b7c6-49980ca9bef7",
+          "name": "positive",
+          "type": "CONDITIONING",
+          "required": true,
+          "forceInput": true
+        },
+        {
+          "id": "a2edcfd3-ead6-4e76-9d36-8eb6fdba6286",
+          "name": "negative",
+          "type": "CONDITIONING",
+          "required": true,
+          "forceInput": true
+        },
+        {
+          "id": "30d0d144-36cf-4b95-9fe1-124f28bacc4b",
+          "name": "scale",
+          "type": "FLOAT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 1.5,
+            "min": 1,
+            "max": 4,
+            "step": 0.05
+          }
+        },
+        {
+          "id": "2d8b815d-bda8-48bd-998c-2e25cf2b41fb",
+          "name": "upscale_in",
+          "type": "COMBO",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "comboOptions": [
+              "pixel",
+              "latent",
+              "model"
+            ]
+          }
+        },
+        {
+          "id": "887d27d8-978d-4f7e-87e1-395473456df1",
+          "name": "upscale_method",
+          "type": "_PIXEL_METHODS",
+          "required": true,
+          "forceInput": true
+        },
+        {
+          "id": "f277b9b3-b988-4449-a0e5-58617357a306",
+          "name": "denoise",
+          "type": "FLOAT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 0.4,
+            "min": 0,
+            "max": 1,
+            "step": 0.01
+          }
+        },
+        {
+          "id": "2611c76f-5981-4e2b-8d9e-4fa99e35ef8f",
+          "name": "steps",
+          "type": "INT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 12,
+            "min": 1,
+            "max": 10000
+          }
+        },
+        {
+          "id": "fa54acc1-7e39-4ae9-93ca-caa9ca8c137c",
+          "name": "cfg",
+          "type": "FLOAT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 5,
+            "min": 0,
+            "max": 100,
+            "step": 0.1
+          }
+        },
+        {
+          "id": "873e0560-6b9d-4c79-a1ac-e196dbfa71a9",
+          "name": "seed",
+          "type": "INT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 0,
+            "min": 0,
+            "max": 0
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "id": "6a0f39c9-2697-4945-adf9-91ea32e1bcea",
+          "name": "image",
+          "type": "IMAGE"
+        }
+      ],
+      "functionName": "hires",
+      "isOutputNode": false,
+      "isInputNode": false,
+      "validateInputs": false,
+      "isChangedMode": "none",
+      "executeBody": "              upscale_method, denoise, steps, cfg, sampler_name, scheduler, seed):\n        B, H, W, _ = image.shape\n        nw = max(8, round(W * scale / 8) * 8)\n        nh = max(8, round(H * scale / 8) * 8)\n\n        if upscale_in == \"model\":\n            um = _upscale_model(upscale_model)\n            res = nodes_upscale_model.ImageUpscaleWithModel.execute(um, image)\n            up = res.result[0] if hasattr(res, \"result\") else res[0]\n            latent = {\"samples\": vae.encode(up)}\n        elif upscale_in == \"latent\":\n            samples = vae.encode(image)\n            method = _LATENT_METHODS.get(upscale_method, \"bilinear\")\n            c = vae.spacial_compression_decode()\n            up = comfy.utils.common_upscale(samples, max(1, nw // c), max(1, nh // c), method, \"disabled\")\n            latent = {\"samples\": up}\n        else:\n            up = comfy.utils.common_upscale(image.movedim(-1, 1), nw, nh, upscale_method, \"disabled\").movedim(1, -1)\n            latent = {\"samples\": vae.encode(up)}\n\n        sampled = nodes.common_ksampler(model, seed, steps, cfg, sampler_name,\n                                        scheduler, positive, negative, latent, denoise=denoise)[0]\n        return (vae.decode(sampled[\"samples\"]),)",
+      "usePackFolder": true
+    },
+    {
+      "id": "e890dc39-f3ed-4a1a-96ab-47aefdf1ea1b",
+      "internalName": "ForgeDetailer",
+      "displayName": "Forge Detailer",
+      "category": "Forge",
+      "description": "",
+      "inputs": [
+        {
+          "id": "a3991c5e-adad-4163-988a-98c90241e3fc",
+          "name": "image",
+          "type": "IMAGE",
+          "required": true,
+          "forceInput": true
+        },
+        {
+          "id": "39aeb3ff-4084-4477-aecc-b675ca4efd3e",
+          "name": "model",
+          "type": "MODEL",
+          "required": true,
+          "forceInput": true
+        },
+        {
+          "id": "1da7b09f-c2fc-4398-ae64-c4f320af4510",
+          "name": "vae",
+          "type": "VAE",
+          "required": true,
+          "forceInput": true
+        },
+        {
+          "id": "863fb10b-c950-4066-b304-d01b3fd28c86",
+          "name": "positive",
+          "type": "CONDITIONING",
+          "required": true,
+          "forceInput": true
+        },
+        {
+          "id": "acd75f64-b239-4b8a-9d06-972a24632fea",
+          "name": "negative",
+          "type": "CONDITIONING",
+          "required": true,
+          "forceInput": true
+        },
+        {
+          "id": "a5005aa8-9fb0-4466-89b6-adb6513e9ac8",
+          "name": "sam3_model",
+          "type": "_",
+          "required": true,
+          "forceInput": true
+        },
+        {
+          "id": "7bce439b-1476-41c7-9d40-6dc13205b1ea",
+          "name": "target",
+          "type": "COMBO",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "comboOptions": [
+              "face",
+              "eyes",
+              "hands",
+              "custom"
+            ]
+          }
+        },
+        {
+          "id": "66a51901-8c68-4d71-b6c7-79945cc9d6ad",
+          "name": "custom_prompt",
+          "type": "STRING",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": ""
+          }
+        },
+        {
+          "id": "1a0bdf3d-cf42-4f24-a540-1f53ab3827da",
+          "name": "threshold",
+          "type": "FLOAT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.01
+          }
+        },
+        {
+          "id": "089d30bd-665e-45df-babb-6d573b63b1a1",
+          "name": "denoise",
+          "type": "FLOAT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.01
+          }
+        },
+        {
+          "id": "d4571ad5-876d-409a-8990-59d37b1644bc",
+          "name": "steps",
+          "type": "INT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 20,
+            "min": 1,
+            "max": 10000
+          }
+        },
+        {
+          "id": "00bb9201-8f32-4ce9-8033-14de6a1aac0e",
+          "name": "cfg",
+          "type": "FLOAT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 5,
+            "min": 0,
+            "max": 100,
+            "step": 0.1
+          }
+        },
+        {
+          "id": "8a4e5916-e53b-4fe7-8725-c5187e6f810e",
+          "name": "crop_factor",
+          "type": "FLOAT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 2,
+            "min": 1,
+            "max": 8,
+            "step": 0.1
+          }
+        },
+        {
+          "id": "7a407d52-7b73-4a8b-801d-89d64ecc5a3d",
+          "name": "guide_size",
+          "type": "INT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 512,
+            "min": 64,
+            "max": 4096,
+            "step": 8
+          }
+        },
+        {
+          "id": "e33dfd70-c658-44eb-9cb9-c69c6774c4b9",
+          "name": "max_size",
+          "type": "INT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 1024,
+            "min": 64,
+            "max": 4096,
+            "step": 8
+          }
+        },
+        {
+          "id": "31a27c66-920d-4a4b-9b33-e5bb6ef7e89a",
+          "name": "feather",
+          "type": "INT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 5,
+            "min": 0,
+            "max": 100
+          }
+        },
+        {
+          "id": "878ebb44-c69a-4f0d-b1e2-d0aaf421a766",
+          "name": "seed",
+          "type": "INT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "id": "da41b815-a97a-4cee-ab4e-1750da28864d",
+          "name": "max_detections",
+          "type": "INT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 5,
+            "min": 1,
+            "max": 50
+          }
+        },
+        {
+          "id": "5dc7177b-ecf2-49f0-b322-5157bab504be",
+          "name": "refine_iterations",
+          "type": "INT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 2,
+            "min": 0,
+            "max": 10
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "id": "33c2182f-4b65-40a5-a90f-d9963b55ab1d",
+          "name": "image",
+          "type": "IMAGE"
+        },
+        {
+          "id": "914d6c79-51d8-435a-8f57-2b835b484a43",
+          "name": "mask",
+          "type": "MASK"
+        }
+      ],
+      "functionName": "detail",
+      "isOutputNode": false,
+      "isInputNode": false,
+      "validateInputs": false,
+      "isChangedMode": "none",
+      "executeBody": "               threshold, denoise, steps, cfg, sampler_name, scheduler, crop_factor,\n               guide_size, max_size, feather, seed, max_detections, refine_iterations):\n        prompt = custom_prompt if target == \"custom\" else _TARGET_PROMPTS[target]\n        if not prompt.strip():\n            raise ValueError(\"ForgeDetailer: custom_prompt is empty\")\n\n        sam3, sam3_clip = _load_sam3(sam3_model)\n        cond = _encode_prompt(sam3_clip, prompt)\n\n        B, H, W, _ = image.shape\n        out_image = image.clone()\n        out_mask = torch.zeros((B, H, W), dtype=torch.float32, device=image.device)\n        region_idx = 0\n\n        for b in range(B):\n            frame = image[b:b + 1]\n            res = nodes_sam3.SAM3_Detect.execute(\n                sam3, frame, conditioning=cond,\n                threshold=threshold, refine_iterations=refine_iterations,\n                individual_masks=True,\n            )\n            if hasattr(res, \"result\"):\n                res = res.result\n            masks, _boxes = res[0], res[1]\n            masks = masks.to(frame.device)\n            if masks.shape[0] == 0:\n                continue\n            masks = masks[:max_detections]\n\n            regions = []\n            if target == \"eyes\":\n                union = masks.max(dim=0).values\n                box = _mask_bbox(union)\n                if box is not None:\n                    regions.append((box, union))\n            else:\n                for i in range(masks.shape[0]):\n                    box = _mask_bbox(masks[i])\n                    if box is not None:\n                        regions.append((box, masks[i]))\n\n            for box, mask in regions:\n                x1, y1, x2, y2 = _expand_box(box, W, H, crop_factor)\n                crop = frame[:, y1:y2, x1:x2, :]\n                crop_mask = mask[y1:y2, x1:x2]\n                cw, ch = x2 - x1, y2 - y1\n                rw, rh = _resize_dims(cw, ch, guide_size, max_size)\n                if rw != cw or rh != ch:\n                    crop_rs = _resize_pixels(crop, rw, rh)\n                    mask_rs = F.interpolate(crop_mask.unsqueeze(0).unsqueeze(0), size=(rh, rw), mode=\"bilinear\", align_corners=False)[0, 0]\n                else:\n                    crop_rs, mask_rs = crop, crop_mask\n\n                latent = {\"samples\": vae.encode(crop_rs)}\n                latent[\"noise_mask\"] = mask_rs.reshape((-1, 1, rh, rw))\n                sampled = nodes.common_ksampler(model, seed + region_idx, steps, cfg, sampler_name,\n                                                scheduler, positive, negative, latent, denoise=denoise)[0]\n                refined = vae.decode(sampled[\"samples\"])\n                if refined.shape[1] != ch or refined.shape[2] != cw:\n                    refined = _resize_pixels(refined, cw, ch)\n\n                mask_full = torch.zeros((H, W), dtype=torch.float32, device=image.device)\n                mask_full[y1:y2, x1:x2] = crop_mask\n                mask_full = _gaussian_blur(mask_full.unsqueeze(0).unsqueeze(0), feather).clamp(0, 1)[0, 0]\n\n                refined_full = frame.clone()\n                refined_full[:, y1:y2, x1:x2, :] = refined[:, :ch, :cw, :]\n                m = mask_full.unsqueeze(0).unsqueeze(-1)\n                out_image[b:b + 1] = frame * (1 - m) + refined_full * m\n                out_mask[b] = torch.maximum(out_mask[b], mask_full)\n                region_idx += 1\n\n        return (out_image, out_mask)",
+      "usePackFolder": true
+    },
+    {
+      "id": "c2290be4-ef10-4661-8d06-846e1a1d2dd5",
+      "internalName": "ForgeUpscale",
+      "displayName": "Forge Upscale",
+      "category": "Forge",
+      "description": "",
+      "inputs": [
+        {
+          "id": "ed5923d8-e906-492b-b59f-5de5db041081",
+          "name": "images",
+          "type": "IMAGE",
+          "required": true,
+          "forceInput": true
+        },
+        {
+          "id": "200cd305-0087-420c-84a5-3c9479176732",
+          "name": "model",
+          "type": "_",
+          "required": true,
+          "forceInput": true
+        },
+        {
+          "id": "560eb09c-28e4-4370-ac67-1e73d8847f2b",
+          "name": "vae",
+          "type": "_",
+          "required": true,
+          "forceInput": true
+        },
+        {
+          "id": "67a7f8a1-cdd5-46e0-b99c-6ffc4cd55e42",
+          "name": "detail",
+          "type": "FLOAT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01
+          }
+        },
+        {
+          "id": "e10e5084-9a31-4ebf-ba21-135db93c7a72",
+          "name": "seed",
+          "type": "INT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 0,
+            "min": 0,
+            "max": 0
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "id": "bf267936-2199-41a0-a890-d8d01359ca93",
+          "name": "image",
+          "type": "IMAGE"
+        }
+      ],
+      "functionName": "upscale",
+      "isOutputNode": false,
+      "isInputNode": false,
+      "validateInputs": false,
+      "isChangedMode": "none",
+      "executeBody": "        model_patcher = _load_model(model)\n        res = nodes_wan.RelayVSRConditioning.execute(model_patcher, images)\n        positive, latent = res.result if hasattr(res, \"result\") else res\n        sampled = nodes.common_ksampler(model_patcher, seed, 1, 1.0, \"euler\", \"simple\",\n                                        positive, positive, latent, denoise=1.0)[0]\n        dec = nodes_wan.VSRDecode.execute(_load_vae(vae), sampled, images, detail)\n        return (dec.result[0] if hasattr(dec, \"result\") else dec[0],)",
+      "usePackFolder": true
+    },
+    {
+      "id": "627def81-dbbc-4491-ba3b-5e8fed0a13a6",
+      "internalName": "ForgeRIFE",
+      "displayName": "Forge RIFE",
+      "category": "Forge",
+      "description": "",
+      "inputs": [
+        {
+          "id": "859cca56-18c7-4452-abb4-a16829a87e70",
+          "name": "frames",
+          "type": "IMAGE",
+          "required": true,
+          "forceInput": true
+        },
+        {
+          "id": "fc55005c-e60c-448f-b6a4-4b391d821b06",
+          "name": "model",
+          "type": "_",
+          "required": true,
+          "forceInput": true
+        },
+        {
+          "id": "17cc649f-9793-47b4-ba2e-c07b31b801fd",
+          "name": "multiplier",
+          "type": "INT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 2,
+            "min": 1,
+            "max": 16
+          }
+        },
+        {
+          "id": "ea3e7539-2e78-420a-8a9e-8965725e26ad",
+          "name": "multiplier_list",
+          "type": "STRING",
+          "required": false,
+          "forceInput": false,
+          "widget": {
+            "default": "",
+            "multiline": true
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "id": "7d22b2a9-0a24-4fa5-8f46-70eae9405de7",
+          "name": "image",
+          "type": "IMAGE"
+        }
+      ],
+      "functionName": "vfi",
+      "isOutputNode": false,
+      "isInputNode": false,
+      "validateInputs": false,
+      "isChangedMode": "none",
+      "executeBody": "        if frames.shape[0] < 2:\n            return (frames,)\n        patcher = _load(model)\n\n        sched = None\n        if multiplier_list.strip():\n            try:\n                sched = [int(x.strip()) for x in multiplier_list.split(\",\") if x.strip()]\n            except ValueError:\n                sched = None\n        if not sched:\n            return (_run(patcher, frames, multiplier),)\n\n        parts = [frames[0:1]]\n        for i in range(frames.shape[0] - 1):\n            m = max(1, sched[i] if i < len(sched) else 2)\n            if m < 2:\n                parts.append(frames[i + 1:i + 2])\n                continue\n            out = _run(patcher, frames[i:i + 2], m)\n            parts.append(out[1:] if out.shape[0] > 1 else frames[i + 1:i + 2])\n        return (torch.cat(parts, 0),)",
+      "usePackFolder": true
+    },
+    {
+      "id": "628539dc-85d0-4bff-9d38-1d7d46a29327",
+      "internalName": "ForgeVideoResolution",
+      "displayName": "Forge Video Resolution",
+      "category": "utils",
+      "description": "",
+      "inputs": [
+        {
+          "id": "b0d93318-d706-4f1d-b53e-5a35f40b92da",
+          "name": "model",
+          "type": "COMBO",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "comboOptions": [
+              "WAN 2.2",
+              "MiniMax H3",
+              "LTX"
+            ]
+          }
+        },
+        {
+          "id": "6110ad0d-e8fc-4010-b3b4-46cab14405f6",
+          "name": "divisible_by",
+          "type": "INT",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": 16,
+            "min": 1,
+            "max": 128,
+            "step": 1
+          }
+        },
+        {
+          "id": "bd79eeed-bf38-4060-827c-cd85466a9460",
+          "name": "upscale",
+          "type": "BOOLEAN",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": false
+          }
+        },
+        {
+          "id": "46b26b3d-55cf-4bb5-a915-d6d9ce418c6a",
+          "name": "upscale_method",
+          "type": "COMBO",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "comboOptions": [
+              "lanczos",
+              "bilinear",
+              "bicubic",
+              "nearest"
+            ],
+            "default": "lanczos"
+          }
+        },
+        {
+          "id": "a3ab044a-f880-4c66-8897-20c0787a3ea9",
+          "name": "small_image_mode",
+          "type": "COMBO",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "comboOptions": [
+              "none",
+              "crop",
+              "pad"
+            ],
+            "default": "none"
+          }
+        },
+        {
+          "id": "cc73dee3-2ecd-4aa7-867d-74461b6c06f3",
+          "name": "pad_color",
+          "type": "STRING",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": "#000000"
+          }
+        },
+        {
+          "id": "e0da64f5-f8dd-43ad-8187-64b8b67ac2fa",
+          "name": "use_image_aspect",
+          "type": "BOOLEAN",
+          "required": true,
+          "forceInput": false,
+          "widget": {
+            "default": false
+          }
+        },
+        {
+          "id": "6aeb5e4a-daf8-40a2-9637-d8648d5ffda6",
+          "name": "image1",
+          "type": "IMAGE",
+          "required": false,
+          "forceInput": true
+        },
+        {
+          "id": "14fbc60d-ed33-4626-89e2-beaa12e46a5e",
+          "name": "mask",
+          "type": "MASK",
+          "required": false,
+          "forceInput": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "4615b038-2a2d-45c0-ab13-134e1d6ca914",
+          "name": "width",
+          "type": "INT"
+        },
+        {
+          "id": "bafb50b8-493f-4459-ad71-a1d2aea9b7dc",
+          "name": "height",
+          "type": "INT"
+        },
+        {
+          "id": "609c66de-e572-46b7-8896-e76a3206174d",
+          "name": "MASK",
+          "type": "MASK"
+        }
+      ],
+      "functionName": "calculate",
+      "isOutputNode": false,
+      "isInputNode": false,
+      "validateInputs": false,
+      "isChangedMode": "none",
+      "executeBody": "        self,\n        model: str,\n        aspect_ratio: str,\n        resolution: str,\n        divisible_by: int,\n        upscale: bool,\n        upscale_method: str,\n        small_image_mode: str,\n        pad_color: str,\n        use_image_aspect: bool,\n        image1=None,\n        mask=None,\n        unique_id=None,\n        **kwargs,",
+      "usePackFolder": true
+    }
+  ],
+  "createdAt": "2026-12-25T22:57:15.116Z",
+  "updatedAt": "2026-12-25T23:59:06.192Z"
+}

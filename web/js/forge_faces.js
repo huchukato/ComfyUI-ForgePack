@@ -32,6 +32,17 @@ const FACES = {
         seed: true,
         settings: ["upscale_model", "upscale_method", "steps", "cfg", "sampler_name", "scheduler"],
     },
+    ForgeSampler: {
+        head: [
+            { name: "sampler_name" },
+            { name: "scheduler" },
+            { name: "steps" },
+            { name: "cfg" },
+            { name: "denoise" },
+        ],
+        seed: true,
+        settings: ["width", "height", "batch_size"],
+    },
     ForgeRIFE: {
         head: [
             { name: "model" },
@@ -84,9 +95,11 @@ function buildFace(node, spec) {
             syncs.push(m.sync);
             if (ctrlW?.options?.values) {
                 fxHideWidget(ctrlW);
-                const s = fxSegBar(ctrlW);
-                syncs.push(s.sync);
-                m.el.append(s.el);
+                const c = fxMirrorWidget(ctrlW);
+                c.el.querySelector(".fx-label")?.remove();
+                c.el.style.flex = "0 0 auto";
+                syncs.push(c.sync);
+                m.el.append(c.el);
             }
             root.append(m.el);
         }
