@@ -1,5 +1,5 @@
 import { app } from "/scripts/app.js";
-import { injectForgeTheme, fxEl, fxDOMPanel, fxSegBar, fxHideWidget, fxMirrorWidget, fxGroupWidgets, fxApplyAccent, fxAccentButton } from "./forge_ui.js";
+import { injectForgeTheme, fxEl, fxDOMPanel, fxSegBar, fxHideWidget, fxMirrorWidget, fxGroupWidgets, fxApplyAccent, fxAccentButton, fxLinkWidget } from "./forge_ui.js";
 
 // Forge face for the single-node wrappers: the stock widget stack is replaced
 // by one styled panel — head controls for the daily knobs, a collapsible
@@ -45,6 +45,7 @@ const FACES = {
         ],
         seed: true,
         settings: ["width", "height", "batch_size"],
+        link: { positive_prompt: "STRING", negative_prompt: "STRING", seed: "INT" },
     },
     ForgeRIFE: {
         head: [
@@ -69,6 +70,13 @@ function buildFace(node, spec) {
     const syncs = [];
     const root = fxEl("div", "fx-panel fx-face");
 
+    // Widget sockets declared by the spec — same mechanism the frontend uses
+    // when a link is dropped on a widget (input.widget co-existence).
+    for (const [wname, wtype] of Object.entries(spec.link ?? {})) {
+        const w = findWidget(node, wname);
+        if (w) fxLinkWidget(node, w, wtype);
+    }
+
     for (const item of spec.head ?? []) {
         const w = findWidget(node, item.name);
         if (!w) continue;
@@ -78,7 +86,7 @@ function buildFace(node, spec) {
             syncs.push(s.sync);
             root.append(fxEl("div", "fx-face-label", w.label || item.name.replace(/_/g, " ")), s.el);
         } else {
-            const m = fxMirrorWidget(w);
+            const m = fxMirrorWidget(w, node);
             syncs.push(m.sync);
             root.append(m.el);
         }
@@ -94,7 +102,7 @@ function buildFace(node, spec) {
         const ctrlW = findWidget(node, "control_after_generate");
         if (seedW) {
             fxHideWidget(seedW);
-            const m = fxMirrorWidget(seedW);
+            const m = fxMirrorWidget(seedW, node);
             syncs.push(m.sync);
             if (ctrlW?.options?.values) {
                 fxHideWidget(ctrlW);
@@ -114,8 +122,10 @@ function buildFace(node, spec) {
 // Nodes with real sockets: only widget-bound inputs are stale (Nodes 2.0
 // co-exist model + older saves), real inputs/outputs stay untouched.
 function sweepWidgetInputs(node) {
+    const keep = node.__fxLinks ?? {};
     for (let i = (node.inputs ?? []).length - 1; i >= 0; i--) {
-        if (node.inputs[i].widget) node.removeInput(i);
+        const inp = node.inputs[i];
+        if (inp.widget && !(inp.widget.name in keep)) node.removeInput(i);
     }
 }
 
@@ -132,6 +142,7 @@ app.registerExtension({
         nodeType.prototype.onConnectionsChange = function () {
             const ret = origConn?.apply(this, arguments);
             if (!app.configuringGraph) sweepWidgetInputs(this);
+            this.__fxFace?.sync();
             return ret;
         };
 
@@ -139,6 +150,7 @@ app.registerExtension({
         nodeType.prototype.onNodeCreated = function () {
             const ret = origCreated?.apply(this, arguments);
             injectForgeTheme();
+            this.__fxLinks = spec.link ?? {};
             sweepWidgetInputs(this);
             for (const w of this.widgets ?? []) fxHideWidget(w);
             const face = buildFace(this, spec);

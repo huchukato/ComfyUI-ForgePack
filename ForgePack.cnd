@@ -874,25 +874,44 @@
           "forceInput": false
         },
         {
-          "id": "8db9370b-93ee-46f4-9451-2ed7e350caab",
-          "name": "width",
-          "type": "INT",
+          "id": "08ec9383-4d94-40e7-b935-768d9ed26bb7",
+          "name": "model",
+          "type": "COMBO",
           "required": true,
           "tooltip": "",
           "widget": {
-            "default": 832,
-            "max": 1344
+            "comboOptions": [
+              "PMP-Reforged",
+              "PMP-RealAnime",
+              "PMP-InCaseStyle"
+            ]
           }
         },
         {
-          "id": "f0571433-a3da-494a-948d-a4d51cb88397",
-          "name": "height",
-          "type": "INT",
+          "id": "70cb8954-809e-44a3-bfae-aa738fa5bd24",
+          "name": "sampler",
+          "type": "COMBO",
           "required": true,
           "tooltip": "",
           "widget": {
-            "default": 1216,
-            "max": 1344
+            "comboOptions": [
+              "dpm++ 2m sde gpu",
+              "euler ancestral"
+            ]
+          }
+        },
+        {
+          "id": "d46aa915-6b7a-481a-b248-6be88eb666e1",
+          "name": "scheduler",
+          "type": "COMBO",
+          "required": true,
+          "tooltip": "",
+          "widget": {
+            "comboOptions": [
+              "karras",
+              "simple",
+              "beta57"
+            ]
           }
         },
         {
@@ -915,6 +934,36 @@
             "default": 5,
             "step": 0.5
           }
+        },
+        {
+          "id": "77053e03-5947-426c-8627-14bbcccbd3d6",
+          "name": "positive",
+          "type": "STRING",
+          "required": true,
+          "tooltip": "",
+          "widget": {
+            "multiline": true,
+            "placeholder": "Positive Prompt"
+          }
+        },
+        {
+          "id": "a7354d9a-0493-4359-82fc-969646530b54",
+          "name": "negative",
+          "type": "STRING",
+          "required": true,
+          "tooltip": "",
+          "widget": {
+            "multiline": true,
+            "placeholder": "Negative Prompt"
+          }
+        },
+        {
+          "id": "2780b850-c68c-4507-9883-186bbd7ee27c",
+          "name": "seed",
+          "type": "SEED",
+          "required": true,
+          "tooltip": "",
+          "forceInput": false
         }
       ],
       "outputs": [
@@ -935,5 +984,5 @@
     }
   ],
   "createdAt": "2026-12-25T22:57:15.116Z",
-  "updatedAt": "2026-12-26T00:59:59.906Z"
+  "updatedAt": "2026-12-26T01:08:40.771Z"
 }

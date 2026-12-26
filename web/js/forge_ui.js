@@ -316,8 +316,22 @@ export function fxSegBar(widget) {
     return { el: seg, sync };
 }
 
-/** Styled mirror of a hidden widget — edits write back to widget.value. */
-export function fxMirrorWidget(widget) {
+/**
+ * Give a hidden widget a real input socket — the new-widget/co-exist model:
+ * an input whose `widget` option names the widget takes its value from the
+ * link when connected; the widget underneath stays alive either way.
+ * `node.inputs` order controls socket order — call early in onNodeCreated.
+ */
+export function fxLinkWidget(node, widget, type) {
+    node.inputs ??= [];
+    let inp = node.inputs.find((i) => i.widget?.name === widget.name);
+    if (!inp) inp = node.addInput(widget.name, type, { widget: { name: widget.name } });
+    return inp;
+}
+
+/** Styled mirror of a hidden widget — edits write back to widget.value.
+ *  Pass `node` to dim + disable the control when the widget's socket is linked. */
+export function fxMirrorWidget(widget, node) {
     const row = fxEl("div", "fx-row");
     row.append(fxEl("span", "fx-label", label(widget)));
     const type = widget.type;
@@ -386,6 +400,14 @@ export function fxMirrorWidget(widget) {
         }
     }
     row.append(input);
+    const baseSync = sync;
+    sync = () => {
+        baseSync();
+        const linked = !!node?.inputs?.find((i) => i.widget?.name === widget.name && i.link != null);
+        row.classList.toggle("fx-linked", linked);
+        const ctl = row.querySelector("input,textarea,select,button");
+        if (ctl) ctl.disabled = linked;
+    };
     sync();
     return { el: row, sync };
 }
@@ -401,7 +423,7 @@ export function fxGroupWidgets(node, container, sectionTitle, names) {
         const w = node.widgets?.find((w) => w.name === name);
         if (!w) continue;
         fxHideWidget(w);
-        const m = fxMirrorWidget(w);
+        const m = fxMirrorWidget(w, node);
         mirrors.push(m);
         body.append(m.el);
     }

@@ -172,6 +172,19 @@ textarea.fx-field.fx-area {
     font-variant-numeric: tabular-nums;
 }
 
+/* widget whose socket is linked — the link wins, mirror is inert */
+.fx-row.fx-linked .fx-field,
+.fx-row.fx-linked .fx-combo,
+.fx-row.fx-linked .fx-area,
+.fx-row.fx-linked .fx-seg {
+    opacity: 0.45;
+    pointer-events: none;
+}
+.fx-row.fx-linked .fx-label::after {
+    content: " ⟵";
+    color: var(--fx-accent);
+}
+
 /* custom stepper — replaces the native spinner, Pixaroma-style chevrons */
 .fx-num-wrap {
     position: relative;
