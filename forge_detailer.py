@@ -112,7 +112,7 @@ class ForgeDetailer:
                 "sampler_name": (comfy.samplers.KSampler.SAMPLERS,),
                 "scheduler": (comfy.samplers.KSampler.SCHEDULERS,),
                 "crop_factor": ("FLOAT", {"default": 2.0, "min": 1.0, "max": 8.0, "step": 0.1}),
-                "guide_size": ("INT", {"default": 512, "min": 64, "max": 4096, "step": 8}),
+                "guide_size": ("INT", {"default": 1024, "min": 64, "max": 4096, "step": 8}),
                 "max_size": ("INT", {"default": 1024, "min": 64, "max": 4096, "step": 8}),
                 "feather": ("INT", {"default": 10, "min": 0, "max": 100}),
                 "seed": ("INT", {"default": 0, "min": 0, "max": 0xFFFFFFFFFFFFFFFF}),
