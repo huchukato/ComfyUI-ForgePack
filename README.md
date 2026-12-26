@@ -1,4 +1,4 @@
-<p align="center"><img src="https://raw.githubusercontent.com/huchukato/ComfyUI-ForgePack/main/img/header.jpeg" alt="ComfyUI Forge Pack" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/huchukato/ComfyUI-ForgePack/main/img/forgepack-site.jpg" alt="ComfyUI Forge Pack" width="100%"></p>
 
 # ComfyUI-ForgePack
 
