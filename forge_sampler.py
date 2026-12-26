@@ -25,21 +25,19 @@ class ForgeSampler:
                 "seed": ("INT", {"default": 0, "min": 0, "max": 0xFFFFFFFFFFFFFFFF}),
             },
             "optional": {
-                "vae": ("VAE",),
                 "latent": ("LATENT",),
             },
         }
 
-    RETURN_TYPES = ("IMAGE",)
-    RETURN_NAMES = ("image",)
+    RETURN_TYPES = ("IMAGE", "LATENT")
+    RETURN_NAMES = ("image", "latent")
     FUNCTION = "generate"
     CATEGORY = "Forge"
 
     def generate(self, ckpt_name, positive_prompt, negative_prompt, width, height,
                  batch_size, steps, cfg, sampler_name, scheduler, denoise, seed,
-                 vae=None, latent=None):
-        model, clip, ckpt_vae = nodes.CheckpointLoaderSimple().load_checkpoint(ckpt_name)
-        vae = vae or ckpt_vae
+                 latent=None):
+        model, clip, vae = nodes.CheckpointLoaderSimple().load_checkpoint(ckpt_name)
         positive = nodes.CLIPTextEncode().encode(clip, positive_prompt)[0]
         negative = nodes.CLIPTextEncode().encode(clip, negative_prompt)[0]
 
@@ -49,4 +47,4 @@ class ForgeSampler:
 
         sampled = nodes.common_ksampler(model, seed, steps, cfg, sampler_name,
                                         scheduler, positive, negative, latent, denoise=denoise)[0]
-        return (vae.decode(sampled["samples"]),)
+        return (vae.decode(sampled["samples"]), sampled)
