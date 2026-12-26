@@ -4,12 +4,6 @@ SAM3-based detailer, hi-res fix, frame interpolation and video upscale nodes for
 
 ## Nodes
 
-### Forge Video Resolution
-
-(merged from `ComfyUI-PerfectVideoResolution`; the class id changed to `ForgeVideoResolution` — workflows saved with the old id need the node replaced once)
-
-Model-aware resolution prescaler: pick model + aspect + quality tier, it emits `width`/`height`/`latent` with correct dim scaling and snappable presets.
-
 ### Forge Detailer
 
 Detect → crop → re-sample → paste-back, in one node.
