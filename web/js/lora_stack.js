@@ -1,10 +1,14 @@
 import { app } from "/scripts/app.js";
 import { api } from "/scripts/api.js";
 
-// Forge LoRA Stack — one DOM widget renders the whole stack; state lives in the
-// hidden `lora_stack_state` input so it serializes with the workflow.
+// Forge LoRA Stack — one DOM widget renders the whole stack. State lives in
+// node.properties (serializes with the workflow) and is injected into the
+// hidden `lora_stack_state` input via the graphToPrompt hook — the hidden
+// input never gets a real widget in the frontend.
 
-const STATE_WIDGET = "lora_stack_state";
+const CLASS = "ForgeLoRAStack";
+const INPUT_NAME = "lora_stack_state";
+const STATE_PROP = "fxLoraStack";
 const ROW_H = 32;
 const HEADER_H = 46;
 
@@ -22,17 +26,17 @@ const loadLoras = async () => {
 };
 
 const getRows = (node) => {
-    const w = node.widgets?.find((w) => w.name === STATE_WIDGET);
+    const v = node.properties?.[STATE_PROP];
     try {
-        return JSON.parse(w?.value || "[]");
+        return JSON.parse(v || "[]");
     } catch {
         return [];
     }
 };
 
 const setRows = (node, rows) => {
-    const w = node.widgets?.find((w) => w.name === STATE_WIDGET);
-    if (w) w.value = JSON.stringify(rows);
+    node.properties = node.properties || {};
+    node.properties[STATE_PROP] = JSON.stringify(rows);
     node.setDirtyCanvas?.(true, true);
 };
 
@@ -41,20 +45,20 @@ const contentHeight = (rows) => HEADER_H + Math.max(rows.length, 1) * ROW_H + 8;
 const CSS = `
 .forge-ls { display:flex; flex-direction:column; gap:6px; padding:6px; box-sizing:border-box; font:12px/1.4 sans-serif; }
 .forge-ls button, .forge-ls select, .forge-ls input { font:inherit; }
-.forge-ls .add { width:100%; padding:7px 10px; border:0; border-radius:6px; background:#e8532f; color:#fff; font-weight:600; cursor:pointer; }
+.forge-ls .add { width:100%; padding:7px 10px; border:0; border-radius:6px; background:#4D4091; color:#fff; font-weight:600; cursor:pointer; }
 .forge-ls .add:hover { filter:brightness(1.1); }
 .forge-ls .row { display:flex; align-items:center; gap:6px; background:#1d1d1d; border:1px solid #333; border-radius:6px; padding:5px 7px; }
 .forge-ls .row.off { opacity:.45; }
 .forge-ls select { flex:1; min-width:0; background:#141414; color:#ddd; border:1px solid #3a3a3a; border-radius:4px; padding:4px; }
-.forge-ls select.missing { color:#e8532f; }
+.forge-ls select.missing { color:#4D4091; }
 .forge-ls .str { width:56px; background:#141414; color:#ddd; border:1px solid #3a3a3a; border-radius:4px; padding:4px; text-align:right; }
 .forge-ls .del { background:none; border:0; color:#888; cursor:pointer; padding:0 2px; font-size:15px; }
-.forge-ls .del:hover { color:#e8532f; }
+.forge-ls .del:hover { color:#4D4091; }
 .forge-ls .tog { position:relative; width:30px; height:16px; flex:none; }
 .forge-ls .tog input { position:absolute; inset:0; margin:0; opacity:0; cursor:pointer; }
 .forge-ls .tog i { position:absolute; inset:0; background:#444; border-radius:10px; transition:.15s; pointer-events:none; }
 .forge-ls .tog i::after { content:""; position:absolute; top:2px; left:2px; width:12px; height:12px; border-radius:50%; background:#bbb; transition:.15s; }
-.forge-ls .tog input:checked + i { background:#e8532f; }
+.forge-ls .tog input:checked + i { background:#4D4091; }
 .forge-ls .tog input:checked + i::after { left:16px; background:#fff; }
 .forge-ls .empty { color:#777; text-align:center; padding:8px 4px; }
 `;
@@ -113,18 +117,12 @@ app.registerExtension({
     name: "ForgePack.LoRAStack",
 
     beforeRegisterNodeDef(nodeType, nodeData) {
-        if (nodeData?.name !== "ForgeLoRAStack") return;
+        if (nodeData?.name !== CLASS) return;
 
         const orig = nodeType.prototype.onNodeCreated;
         nodeType.prototype.onNodeCreated = function () {
             const ret = orig?.apply(this, arguments);
             injectCss();
-
-            const stateWidget = this.widgets?.find((w) => w.name === STATE_WIDGET);
-            if (stateWidget) {
-                stateWidget.hidden = true;
-                stateWidget.computeSize = () => [0, -4];
-            }
 
             const root = document.createElement("div");
             root.className = "forge-ls";
@@ -165,13 +163,31 @@ app.registerExtension({
             });
             return ret;
         };
-
-        const origConfigure = nodeType.prototype.onConfigure;
-        nodeType.prototype.onConfigure = function () {
-            const ret = origConfigure?.apply(this, arguments);
-            const stateWidget = this.widgets?.find((w) => w.name === STATE_WIDGET);
-            if (stateWidget) stateWidget.hidden = true;
-            return ret;
-        };
     },
 });
+
+// Inject per-node state into the hidden input when the prompt is serialized.
+const origGTP = app.graphToPrompt;
+app.graphToPrompt = async function (...args) {
+    const result = await origGTP.apply(app, args);
+    try {
+        const out = result?.output;
+        if (out) {
+            let index = null;
+            for (const id in out) {
+                const entry = out[id];
+                if (!entry || entry.class_type !== CLASS) continue;
+                if (!index) {
+                    index = new Map();
+                    for (const n of app.graph?._nodes || []) if (n) index.set(String(n.id), n);
+                }
+                const node = index.get(String(id));
+                entry.inputs = entry.inputs || {};
+                entry.inputs[INPUT_NAME] = JSON.stringify(node ? getRows(node) : []);
+            }
+        }
+    } catch (e) {
+        console.warn("[ForgeLoRAStack] state inject failed:", e?.message || e);
+    }
+    return result;
+};
