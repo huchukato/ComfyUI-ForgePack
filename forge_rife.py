@@ -28,6 +28,7 @@ class ForgeRIFE:
     def INPUT_TYPES(cls):
         return {
             "required": {
+                "enabled": ("BOOLEAN", {"default": True}),
                 "frames": ("IMAGE",),
                 "model": (_model_list(),),
                 "multiplier": ("INT", {"default": 2, "min": 1, "max": 16}),
@@ -43,8 +44,8 @@ class ForgeRIFE:
     FUNCTION = "vfi"
     CATEGORY = "Forge"
 
-    def vfi(self, frames, model, multiplier, multiplier_list=""):
-        if frames.shape[0] < 2:
+    def vfi(self, enabled, frames, model, multiplier, multiplier_list=""):
+        if not enabled or frames.shape[0] < 2:
             return (frames,)
         patcher = _load(model)
 

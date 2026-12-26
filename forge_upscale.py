@@ -41,6 +41,7 @@ class ForgeUpscale:
     def INPUT_TYPES(cls):
         return {
             "required": {
+                "enabled": ("BOOLEAN", {"default": True}),
                 "images": ("IMAGE",),
                 "model": (_model_list(),),
                 "vae": (_vae_list(),),
@@ -54,7 +55,9 @@ class ForgeUpscale:
     FUNCTION = "upscale"
     CATEGORY = "Forge"
 
-    def upscale(self, images, model, vae, detail, seed):
+    def upscale(self, enabled, images, model, vae, detail, seed):
+        if not enabled:
+            return (images,)
         model_patcher = _load_model(model)
         res = nodes_wan.RelayVSRConditioning.execute(model_patcher, images)
         positive, latent = res.result if hasattr(res, "result") else res
