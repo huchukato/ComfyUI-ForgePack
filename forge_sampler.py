@@ -30,8 +30,8 @@ class ForgeSampler:
             },
         }
 
-    RETURN_TYPES = ("IMAGE", "LATENT")
-    RETURN_NAMES = ("image", "latent")
+    RETURN_TYPES = ("IMAGE", "LATENT", "FORGE_PIPE")
+    RETURN_NAMES = ("image", "latent", "pipe")
     FUNCTION = "generate"
     CATEGORY = "Forge"
 
@@ -50,4 +50,5 @@ class ForgeSampler:
 
         sampled = nodes.common_ksampler(model, seed, steps, cfg, sampler_name,
                                         scheduler, positive, negative, latent, denoise=denoise)[0]
-        return (vae.decode(sampled["samples"]), sampled)
+        pipe = {"model": model, "clip": clip, "vae": vae, "positive": positive, "negative": negative}
+        return (vae.decode(sampled["samples"]), sampled, pipe)

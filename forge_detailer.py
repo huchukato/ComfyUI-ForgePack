@@ -102,10 +102,6 @@ class ForgeDetailer:
         return {
             "required": {
                 "image": ("IMAGE",),
-                "model": ("MODEL",),
-                "vae": ("VAE",),
-                "positive": ("CONDITIONING",),
-                "negative": ("CONDITIONING",),
                 "sam3_model": (_sam3_model_list(),),
                 "target": (["face", "eyes", "hands", "custom"],),
                 "custom_prompt": ("STRING", {"default": ""}),
@@ -122,6 +118,13 @@ class ForgeDetailer:
                 "seed": ("INT", {"default": 0, "min": 0, "max": 0xFFFFFFFFFFFFFFFF}),
                 "max_detections": ("INT", {"default": 5, "min": 1, "max": 50}),
                 "refine_iterations": ("INT", {"default": 2, "min": 0, "max": 10}),
+            },
+            "optional": {
+                "pipe": ("FORGE_PIPE",),
+                "model": ("MODEL",),
+                "vae": ("VAE",),
+                "positive": ("CONDITIONING",),
+                "negative": ("CONDITIONING",),
             }
         }
 
@@ -130,9 +133,15 @@ class ForgeDetailer:
     FUNCTION = "detail"
     CATEGORY = "Forge"
 
-    def detail(self, image, model, vae, positive, negative, sam3_model, target, custom_prompt,
+    def detail(self, image, sam3_model, target, custom_prompt,
                threshold, denoise, steps, cfg, sampler_name, scheduler, crop_factor,
-               guide_size, max_size, feather, seed, max_detections, refine_iterations):
+               guide_size, max_size, feather, seed, max_detections, refine_iterations,
+               pipe=None, model=None, vae=None, positive=None, negative=None):
+        if pipe:
+            model = model or pipe["model"]
+            vae = vae or pipe["vae"]
+            positive = positive or pipe["positive"]
+            negative = negative or pipe["negative"]
         prompt = custom_prompt if target == "custom" else _TARGET_PROMPTS[target]
         if not prompt.strip():
             raise ValueError("ForgeDetailer: custom_prompt is empty")

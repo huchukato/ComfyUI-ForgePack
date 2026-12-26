@@ -25,10 +25,6 @@ class ForgeHiRes:
         return {
             "required": {
                 "image": ("IMAGE",),
-                "model": ("MODEL",),
-                "vae": ("VAE",),
-                "positive": ("CONDITIONING",),
-                "negative": ("CONDITIONING",),
                 "scale": ("FLOAT", {"default": 1.5, "min": 1.0, "max": 4.0, "step": 0.05}),
                 "upscale_in": (["pixel", "latent", "model"],),
                 "upscale_model": (folder_paths.get_filename_list("upscale_models") or ["(no upscale model found)"],
@@ -40,6 +36,13 @@ class ForgeHiRes:
                 "sampler_name": (comfy.samplers.KSampler.SAMPLERS,),
                 "scheduler": (comfy.samplers.KSampler.SCHEDULERS,),
                 "seed": ("INT", {"default": 0, "min": 0, "max": 0xFFFFFFFFFFFFFFFF}),
+            },
+            "optional": {
+                "pipe": ("FORGE_PIPE",),
+                "model": ("MODEL",),
+                "vae": ("VAE",),
+                "positive": ("CONDITIONING",),
+                "negative": ("CONDITIONING",),
             }
         }
 
@@ -47,8 +50,14 @@ class ForgeHiRes:
     FUNCTION = "hires"
     CATEGORY = "Forge"
 
-    def hires(self, image, model, vae, positive, negative, scale, upscale_in, upscale_model,
-              upscale_method, denoise, steps, cfg, sampler_name, scheduler, seed):
+    def hires(self, image, scale, upscale_in, upscale_model,
+              upscale_method, denoise, steps, cfg, sampler_name, scheduler, seed,
+              pipe=None, model=None, vae=None, positive=None, negative=None):
+        if pipe:
+            model = model or pipe["model"]
+            vae = vae or pipe["vae"]
+            positive = positive or pipe["positive"]
+            negative = negative or pipe["negative"]
         B, H, W, _ = image.shape
         nw = max(8, round(W * scale / 8) * 8)
         nh = max(8, round(H * scale / 8) * 8)
