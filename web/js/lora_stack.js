@@ -161,7 +161,7 @@ app.registerExtension({
             });
             widget.computeLayoutSize = () => ({
                 minHeight: contentHeight(getRows(node)),
-                minWidth: 1,
+                minWidth: 320,
             });
             return ret;
         };
