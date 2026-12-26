@@ -11,3 +11,4 @@ Repository = "https://github.com/huchukato/ComfyUI-ForgePack"
 [tool.comfy]
 PublisherId = "huchukato"
 DisplayName = "Forge Pack"
+Icon = "https://raw.githubusercontent.com/huchukato/ComfyUI-ForgePack/main/icon.png"

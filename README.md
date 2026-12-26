@@ -1,3 +1,5 @@
+<p align="center"><img src="https://raw.githubusercontent.com/huchukato/ComfyUI-ForgePack/main/img/header.jpeg" alt="ComfyUI Forge Pack" width="100%"></p>
+
 # ComfyUI-ForgePack
 
 SAM3-based detailer, hi-res fix, frame interpolation and video upscale nodes for ComfyUI — each a single self-contained node (models picked from combo widgets, lazy-loaded internally). Replaces the FaceDetailer/Ultralytics pipeline and the TensorRT RIFE/Upscaler packs without Impact Pack, Impact Subpack, or any engine builds.
