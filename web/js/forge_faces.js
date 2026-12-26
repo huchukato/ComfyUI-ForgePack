@@ -1,5 +1,5 @@
 import { app } from "/scripts/app.js";
-import { injectForgeTheme, fxEl, fxDOMPanel, fxSegBar, fxHideWidget, fxMirrorWidget, fxGroupWidgets, fxApplyAccent, fxAccentButton, fxLinkWidget } from "./forge_ui.js";
+import { injectForgeTheme, fxEl, fxDOMPanel, fxSegBar, fxHideWidget, fxMirrorWidget, fxGroupWidgets, fxApplyAccent, fxAccentButton, fxLinkWidget, fxReindexLinks } from "./forge_ui.js";
 
 // Forge face for the single-node wrappers: the stock widget stack is replaced
 // by one styled panel — head controls for the daily knobs, a collapsible
@@ -123,10 +123,15 @@ function buildFace(node, spec) {
 // co-exist model + older saves), real inputs/outputs stay untouched.
 function sweepWidgetInputs(node) {
     const keep = node.__fxLinks ?? {};
+    let removed = false;
     for (let i = (node.inputs ?? []).length - 1; i >= 0; i--) {
         const inp = node.inputs[i];
-        if (inp.widget && !(inp.widget.name in keep)) node.removeInput(i);
+        if (inp.widget && !(inp.widget.name in keep)) {
+            node.removeInput(i);
+            removed = true;
+        }
     }
+    if (removed) fxReindexLinks(node);
 }
 
 app.registerExtension({

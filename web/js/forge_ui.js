@@ -317,6 +317,21 @@ export function fxSegBar(widget) {
 }
 
 /**
+ * LiteGraph's removeInput does not shift `link.target_slot` for the inputs
+ * that come after the removed index — every downstream wire then renders on
+ * the wrong socket (the "link moved to mask" bug). Rebuild target_slot from
+ * each input's own `link` after any removal/reorder.
+ */
+export function fxReindexLinks(node) {
+    for (const [idx, inp] of (node.inputs ?? []).entries()) {
+        if (inp.link != null) {
+            const l = node.graph?.links?.[inp.link];
+            if (l) l.target_slot = idx;
+        }
+    }
+}
+
+/**
  * Give a hidden widget a real input socket — the new-widget/co-exist model:
  * an input whose `widget` option names the widget takes its value from the
  * link when connected; the widget underneath stays alive either way.
