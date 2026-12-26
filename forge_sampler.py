@@ -25,11 +25,7 @@ class ForgeSampler:
                 "seed": ("INT", {"default": 0, "min": 0, "max": 0xFFFFFFFFFFFFFFFF}),
             },
             "optional": {
-                "model": ("MODEL",),
-                "clip": ("CLIP",),
                 "vae": ("VAE",),
-                "positive": ("CONDITIONING",),
-                "negative": ("CONDITIONING",),
                 "latent": ("LATENT",),
             },
         }
@@ -41,18 +37,11 @@ class ForgeSampler:
 
     def generate(self, ckpt_name, positive_prompt, negative_prompt, width, height,
                  batch_size, steps, cfg, sampler_name, scheduler, denoise, seed,
-                 model=None, clip=None, vae=None, positive=None, negative=None, latent=None):
-        # The built-in checkpoint is only loaded when something actually needs it:
-        # fully wired inputs skip the load entirely.
-        if model is None or vae is None or (clip is None and (positive is None or negative is None)):
-            ckpt_model, ckpt_clip, ckpt_vae = nodes.CheckpointLoaderSimple().load_checkpoint(ckpt_name)
-            model = model or ckpt_model
-            clip = clip or ckpt_clip
-            vae = vae or ckpt_vae
-        if positive is None:
-            positive = nodes.CLIPTextEncode().encode(clip, positive_prompt)[0]
-        if negative is None:
-            negative = nodes.CLIPTextEncode().encode(clip, negative_prompt)[0]
+                 vae=None, latent=None):
+        model, clip, ckpt_vae = nodes.CheckpointLoaderSimple().load_checkpoint(ckpt_name)
+        vae = vae or ckpt_vae
+        positive = nodes.CLIPTextEncode().encode(clip, positive_prompt)[0]
+        negative = nodes.CLIPTextEncode().encode(clip, negative_prompt)[0]
 
         if latent is None:
             device = comfy.model_management.intermediate_device()
