@@ -49,8 +49,13 @@ app.registerExtension({
         const origConfigure = nodeType.prototype.onConfigure;
         nodeType.prototype.onConfigure = function () {
             const ret = origConfigure?.apply(this, arguments);
-            this.color = THEME.nodeColor;
-            this.bgcolor = THEME.nodeBgColor;
+            const forced = (this.properties?.fxThemeColors || "").split("|");
+            if (!this.color || this.color === forced[0] || this.color === THEME.nodeColor)
+                this.color = THEME.nodeColor;
+            if (!this.bgcolor || this.bgcolor === forced[1] || this.bgcolor === THEME.nodeBgColor)
+                this.bgcolor = THEME.nodeBgColor;
+            this.properties = this.properties || {};
+            this.properties.fxThemeColors = `${THEME.nodeColor}|${THEME.nodeBgColor}`;
             if (spec) syncGated(this, spec);
             return ret;
         };
