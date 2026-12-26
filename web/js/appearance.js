@@ -6,7 +6,7 @@ const THEME = { nodeColor: "#1d1d1d", nodeBgColor: "#2a2a2a", width: 340 };
 const FORGE_NODES = new Set(["ForgeDetailer", "ForgeEnhance", "ForgeHiRes", "ForgeLoRAStack", "ForgeRIFE", "ForgeUpscale", "ForgeSampler"]);
 
 const GATED = {
-    ForgeSampler: { gate: "latent", names: ["width", "height"] },
+    ForgeSampler: { gate: "latent", names: ["width", "height", "batch_size"] },
     ForgeHiRes: { gate: "pipe", names: ["model", "vae", "positive", "negative"] },
     ForgeDetailer: { gate: "pipe", names: ["model", "vae", "positive", "negative"] },
 };

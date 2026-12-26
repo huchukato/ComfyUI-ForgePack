@@ -22,6 +22,7 @@ class ForgeSampler:
                 "sampler_name": (comfy.samplers.KSampler.SAMPLERS,),
                 "scheduler": (comfy.samplers.KSampler.SCHEDULERS,),
                 "denoise": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 1.0, "step": 0.01}),
+                "clip_skip": ("INT", {"default": -1, "min": -24, "max": -1, "step": 1}),
                 "seed": ("INT", {"default": 0, "min": 0, "max": 0xFFFFFFFFFFFFFFFF}),
             },
             "optional": {
@@ -36,11 +37,13 @@ class ForgeSampler:
     CATEGORY = "Forge"
 
     def generate(self, ckpt_name, positive_prompt, negative_prompt, width, height,
-                 batch_size, steps, cfg, sampler_name, scheduler, denoise, seed,
+                 batch_size, steps, cfg, sampler_name, scheduler, denoise, clip_skip, seed,
                  latent=None, lora_stack=None):
         model, clip, vae = nodes.CheckpointLoaderSimple().load_checkpoint(ckpt_name)
         for lora_name, strength_model, strength_clip in lora_stack or []:
             model, clip = nodes.LoraLoader().load_lora(model, clip, lora_name, strength_model, strength_clip)
+        if clip_skip != -1:
+            clip = nodes.CLIPSetLastLayer().set_last_layer(clip, clip_skip)[0]
         positive = nodes.CLIPTextEncode().encode(clip, positive_prompt)[0]
         negative = nodes.CLIPTextEncode().encode(clip, negative_prompt)[0]
 
