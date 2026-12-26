@@ -26,6 +26,7 @@ class ForgeSampler:
             },
             "optional": {
                 "latent": ("LATENT",),
+                "lora_stack": ("LORA_STACK",),
             },
         }
 
@@ -36,8 +37,10 @@ class ForgeSampler:
 
     def generate(self, ckpt_name, positive_prompt, negative_prompt, width, height,
                  batch_size, steps, cfg, sampler_name, scheduler, denoise, seed,
-                 latent=None):
+                 latent=None, lora_stack=None):
         model, clip, vae = nodes.CheckpointLoaderSimple().load_checkpoint(ckpt_name)
+        for lora_name, strength_model, strength_clip in lora_stack or []:
+            model, clip = nodes.LoraLoader().load_lora(model, clip, lora_name, strength_model, strength_clip)
         positive = nodes.CLIPTextEncode().encode(clip, positive_prompt)[0]
         negative = nodes.CLIPTextEncode().encode(clip, negative_prompt)[0]
 

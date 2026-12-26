@@ -3,7 +3,7 @@ import { app } from "/scripts/app.js";
 // ForgePack node branding — neutral dark title/body.
 
 const THEME = { nodeColor: "#1d1d1d", nodeBgColor: "#2a2a2a", width: 340 };
-const FORGE_NODES = new Set(["ForgeDetailer", "ForgeEnhance", "ForgeHiRes", "ForgeRIFE", "ForgeUpscale", "ForgeSampler"]);
+const FORGE_NODES = new Set(["ForgeDetailer", "ForgeEnhance", "ForgeHiRes", "ForgeLoRAStack", "ForgeRIFE", "ForgeUpscale", "ForgeSampler"]);
 
 const syncLatentGated = (node) => {
     const latent = node.inputs?.find((i) => i.name === "latent");
