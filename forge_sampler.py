@@ -1,5 +1,6 @@
 import torch
 
+import folder_paths
 import comfy.model_management
 import comfy.samplers
 import nodes
@@ -10,10 +11,9 @@ class ForgeSampler:
     def INPUT_TYPES(cls):
         return {
             "required": {
-                "model": ("MODEL",),
-                "vae": ("VAE",),
-                "positive": ("CONDITIONING",),
-                "negative": ("CONDITIONING",),
+                "ckpt_name": (folder_paths.get_filename_list("checkpoints"),),
+                "positive_prompt": ("STRING", {"multiline": True, "default": ""}),
+                "negative_prompt": ("STRING", {"multiline": True, "default": ""}),
                 "width": ("INT", {"default": 832, "min": 64, "max": 8192, "step": 8}),
                 "height": ("INT", {"default": 1216, "min": 64, "max": 8192, "step": 8}),
                 "batch_size": ("INT", {"default": 1, "min": 1, "max": 64}),
@@ -25,22 +25,37 @@ class ForgeSampler:
                 "seed": ("INT", {"default": 0, "min": 0, "max": 0xFFFFFFFFFFFFFFFF}),
             },
             "optional": {
-                "image": ("IMAGE",),
+                "model": ("MODEL",),
+                "vae": ("VAE",),
+                "positive": ("CONDITIONING",),
+                "negative": ("CONDITIONING",),
+                "latent": ("LATENT",),
             },
         }
 
-    RETURN_TYPES = ("IMAGE", "LATENT")
-    RETURN_NAMES = ("image", "latent")
+    RETURN_TYPES = ("IMAGE",)
+    RETURN_NAMES = ("image",)
     FUNCTION = "generate"
     CATEGORY = "Forge"
 
-    def generate(self, model, vae, positive, negative, width, height, batch_size, steps, cfg,
-                 sampler_name, scheduler, denoise, seed, image=None):
-        if image is not None:
-            latent = {"samples": vae.encode(image)}
-        else:
+    def generate(self, ckpt_name, positive_prompt, negative_prompt, width, height,
+                 batch_size, steps, cfg, sampler_name, scheduler, denoise, seed,
+                 model=None, vae=None, positive=None, negative=None, latent=None):
+        # The built-in checkpoint is only loaded when something actually needs it:
+        # fully wired inputs skip the load entirely.
+        if model is None or vae is None or positive is None or negative is None:
+            ckpt_model, clip, ckpt_vae = nodes.CheckpointLoaderSimple().load_checkpoint(ckpt_name)
+            model = model or ckpt_model
+            vae = vae or ckpt_vae
+            if positive is None:
+                positive = nodes.CLIPTextEncode().encode(clip, positive_prompt)[0]
+            if negative is None:
+                negative = nodes.CLIPTextEncode().encode(clip, negative_prompt)[0]
+
+        if latent is None:
             device = comfy.model_management.intermediate_device()
             latent = {"samples": torch.zeros([batch_size, 4, height // 8, width // 8], device=device)}
+
         sampled = nodes.common_ksampler(model, seed, steps, cfg, sampler_name,
                                         scheduler, positive, negative, latent, denoise=denoise)[0]
-        return (vae.decode(sampled["samples"]), sampled)
+        return (vae.decode(sampled["samples"]),)

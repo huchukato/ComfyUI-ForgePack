@@ -177,7 +177,12 @@ export function fxMenu(anchor, items, current, onPick) {
     const accRoot = anchor?.closest?.(".fx-panel");
     if (accRoot) {
         const cs = getComputedStyle(accRoot);
-        for (const v of ["--fx-accent", "--fx-accent-hover", "--fx-accent-soft"]) {
+        for (const v of [
+            "--fx-accent", "--fx-accent-hover", "--fx-accent-soft",
+            "--fx-bg", "--fx-bg-elev", "--fx-panel", "--fx-panel-hover",
+            "--fx-border", "--fx-border-strong",
+            "--fx-text", "--fx-muted", "--fx-faint", "--fx-font",
+        ]) {
             const val = cs.getPropertyValue(v).trim();
             if (val) pop.style.setProperty(v, val);
         }
@@ -332,25 +337,53 @@ export function fxMirrorWidget(widget) {
             });
         };
         sync = paint;
+    } else if (type === "customtext" || widget.inputEl?.tagName === "TEXTAREA") {
+        input = fxEl("textarea", "fx-field fx-area");
+        input.rows = 2;
+        sync = () => { input.value = widget.value ?? ""; };
+        input.onchange = () => { widget.value = input.value; widget.callback?.(input.value); };
     } else if (type === "toggle" || typeof widget.value === "boolean") {
         input = fxEl("button", "fx-toggle");
         input.type = "button";
         sync = () => input.classList.toggle("on", !!widget.value);
         input.onclick = () => { widget.value = !widget.value; sync(); widget.callback?.(widget.value); };
     } else {
-        input = fxEl("input", "fx-field");
-        input.type = type === "number" || typeof widget.value === "number" ? "number" : "text";
-        if (input.type === "number") {
-            const o = widget.options || {};
-            if (o.min != null) input.min = o.min;
-            if (o.max != null) input.max = o.max;
-            input.step = Number.isInteger(widget.value) ? 1 : "any";
+        const isNum = type === "number" || typeof widget.value === "number";
+        const num = fxEl("input", "fx-field");
+        num.type = isNum ? "number" : "text";
+        const o = widget.options || {};
+        if (isNum) {
+            if (o.min != null) num.min = o.min;
+            if (o.max != null) num.max = o.max;
+            num.step = Number.isInteger(widget.value) ? 1 : "any";
         }
-        sync = () => { input.value = widget.value ?? ""; };
-        input.onchange = () => {
-            widget.value = input.type === "number" ? Number(input.value) : input.value;
+        sync = () => { num.value = widget.value ?? ""; };
+        num.onchange = () => {
+            widget.value = isNum ? Number(num.value) : num.value;
             widget.callback?.(widget.value);
         };
+        input = num;
+        if (isNum) {
+            const step = Number(num.step) > 0 ? Number(num.step) : 1;
+            const bump = (dir) => {
+                let v = (Number.isFinite(widget.value) ? widget.value : Number(num.value) || 0) + dir * step;
+                if (o.min != null) v = Math.max(o.min, v);
+                if (o.max != null) v = Math.min(o.max, v);
+                widget.value = v;
+                widget.callback?.(v);
+                sync();
+            };
+            const up = fxEl("button", "fx-spin-up"); up.type = "button";
+            const dn = fxEl("button", "fx-spin-down"); dn.type = "button";
+            up.tabIndex = dn.tabIndex = -1;
+            up.onclick = (e) => { e.stopPropagation(); bump(1); };
+            dn.onclick = (e) => { e.stopPropagation(); bump(-1); };
+            const spin = fxEl("span", "fx-spin");
+            spin.append(up, dn);
+            const wrap = fxEl("span", "fx-num-wrap");
+            wrap.append(num, spin);
+            input = wrap;
+        }
     }
     row.append(input);
     sync();

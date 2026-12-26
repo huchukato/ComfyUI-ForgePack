@@ -34,6 +34,9 @@ const FACES = {
     },
     ForgeSampler: {
         head: [
+            { name: "ckpt_name" },
+            { name: "positive_prompt" },
+            { name: "negative_prompt" },
             { name: "sampler_name" },
             { name: "scheduler" },
             { name: "steps" },

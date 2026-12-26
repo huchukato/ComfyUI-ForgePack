@@ -179,7 +179,7 @@
         "seed": false,
         "theme": {
           "bg": "#2a2a2a",
-          "field": "#141414",
+          "field": "#d29898",
           "fontSize": 14
         }
       }
@@ -857,8 +857,83 @@
       "isChangedMode": "none",
       "executeBody": "        self,\n        model: str,\n        aspect_ratio: str,\n        resolution: str,\n        divisible_by: int,\n        upscale: bool,\n        upscale_method: str,\n        small_image_mode: str,\n        pad_color: str,\n        use_image_aspect: bool,\n        image1=None,\n        mask=None,\n        unique_id=None,\n        **kwargs,",
       "usePackFolder": true
+    },
+    {
+      "id": "6bc9b0d1-692d-4c43-a763-fea28fbf1672",
+      "internalName": "forge_sample_adv",
+      "displayName": "Forge Sample Adv",
+      "category": "forge",
+      "description": "",
+      "inputs": [
+        {
+          "id": "2826f31f-edf3-4a0f-a057-881a7f31ed6b",
+          "name": "latent",
+          "type": "LATENT",
+          "required": true,
+          "tooltip": "",
+          "forceInput": false
+        },
+        {
+          "id": "8db9370b-93ee-46f4-9451-2ed7e350caab",
+          "name": "width",
+          "type": "INT",
+          "required": true,
+          "tooltip": "",
+          "widget": {
+            "default": 832,
+            "max": 1344
+          }
+        },
+        {
+          "id": "f0571433-a3da-494a-948d-a4d51cb88397",
+          "name": "height",
+          "type": "INT",
+          "required": true,
+          "tooltip": "",
+          "widget": {
+            "default": 1216,
+            "max": 1344
+          }
+        },
+        {
+          "id": "66943af3-ecc9-4e96-a0ff-0abefae4427c",
+          "name": "steps",
+          "type": "INT",
+          "required": true,
+          "tooltip": "",
+          "widget": {
+            "default": 30
+          }
+        },
+        {
+          "id": "bfb054a3-9de3-4f46-8e7f-e14064442eea",
+          "name": "cfg",
+          "type": "FLOAT",
+          "required": true,
+          "tooltip": "",
+          "widget": {
+            "default": 5,
+            "step": 0.5
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "id": "6db75ad1-ecac-4b8c-9d92-1c846d1ae760",
+          "name": "image",
+          "type": "IMAGE",
+          "tooltip": ""
+        }
+      ],
+      "functionName": "execute",
+      "isOutputNode": false,
+      "isInputNode": false,
+      "validateInputs": false,
+      "isChangedMode": "none",
+      "executeBody": "        pass",
+      "usePackFolder": true
     }
   ],
   "createdAt": "2026-12-25T22:57:15.116Z",
-  "updatedAt": "2026-12-25T23:59:06.192Z"
+  "updatedAt": "2026-12-26T00:59:59.906Z"
 }

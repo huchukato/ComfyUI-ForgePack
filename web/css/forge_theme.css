@@ -18,6 +18,7 @@
     font-style: normal;
 }
 
+:root,
 .fx-panel,
 .fx-pop {
     --fx-bg: #1a1428;
@@ -154,7 +155,72 @@ input[type="number"].fx-field {
     text-align: right;
     font-family: var(--fx-mono);
     font-variant-numeric: tabular-nums;
+    -moz-appearance: textfield;
+    appearance: textfield;
 }
+input[type="number"].fx-field::-webkit-inner-spin-button,
+input[type="number"].fx-field::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+textarea.fx-field.fx-area {
+    resize: none;
+    min-height: 42px;
+    line-height: 1.45;
+    font-family: var(--fx-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+/* custom stepper — replaces the native spinner, Pixaroma-style chevrons */
+.fx-num-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    min-width: 0;
+}
+.fx-num-wrap > .fx-field {
+    padding-right: 20px;
+}
+.fx-spin {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 15px;
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--fx-border);
+}
+.fx-spin > button {
+    flex: 1;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    color: var(--fx-muted);
+    position: relative;
+}
+.fx-spin > button:hover {
+    background: var(--fx-panel-hover);
+    color: var(--fx-accent-hover);
+}
+.fx-spin-up {
+    border-bottom: 1px solid var(--fx-border);
+}
+.fx-spin-up::before,
+.fx-spin-down::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    border-top: 1.5px solid currentColor;
+    border-right: 1.5px solid currentColor;
+}
+.fx-spin-up::before { transform: translate(-50%, -20%) rotate(-45deg); }
+.fx-spin-down::before { transform: translate(-50%, -80%) rotate(135deg); }
 
 /* ── Toggle pill ───────────────────────────────────────────────── */
 
