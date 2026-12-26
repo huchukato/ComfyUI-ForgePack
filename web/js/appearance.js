@@ -5,13 +5,19 @@ import { app } from "/scripts/app.js";
 const THEME = { nodeColor: "#1d1d1d", nodeBgColor: "#2a2a2a", width: 340 };
 const FORGE_NODES = new Set(["ForgeDetailer", "ForgeEnhance", "ForgeHiRes", "ForgeLoRAStack", "ForgeRIFE", "ForgeUpscale", "ForgeSampler"]);
 
-const syncLatentGated = (node) => {
-    const latent = node.inputs?.find((i) => i.name === "latent");
-    const hide = latent?.link != null;
-    for (const name of ["width", "height"]) {
+const GATED = {
+    ForgeSampler: { gate: "latent", names: ["width", "height"] },
+    ForgeHiRes: { gate: "pipe", names: ["model", "vae", "positive", "negative"] },
+    ForgeDetailer: { gate: "pipe", names: ["model", "vae", "positive", "negative"] },
+};
+
+const syncGated = (node, { gate, names }) => {
+    const gateOn = node.inputs?.find((i) => i.name === gate)?.link != null;
+    for (const name of names) {
+        const inp = node.inputs?.find((i) => i.name === name);
+        const hide = gateOn && inp?.link == null;
         const w = node.widgets?.find((w) => w.name === name);
         if (w) w.hidden = hide;
-        const inp = node.inputs?.find((i) => i.name === name);
         if (inp) inp.hidden = hide;
     }
     node.setSize([node.size[0], node.computeSize()[1]]);
@@ -22,11 +28,12 @@ app.registerExtension({
 
     beforeRegisterNodeDef(nodeType, nodeData) {
         if (!FORGE_NODES.has(nodeData?.name)) return;
-        if (nodeData.name === "ForgeSampler") {
+        const spec = GATED[nodeData.name];
+        if (spec) {
             const origConn = nodeType.prototype.onConnectionsChange;
             nodeType.prototype.onConnectionsChange = function () {
                 const ret = origConn?.apply(this, arguments);
-                syncLatentGated(this);
+                syncGated(this, spec);
                 return ret;
             };
         }
@@ -44,7 +51,7 @@ app.registerExtension({
             const ret = origConfigure?.apply(this, arguments);
             this.color = THEME.nodeColor;
             this.bgcolor = THEME.nodeBgColor;
-            if (nodeData.name === "ForgeSampler") syncLatentGated(this);
+            if (spec) syncGated(this, spec);
             return ret;
         };
     },
