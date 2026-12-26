@@ -1,9 +1,9 @@
 import { app } from "/scripts/app.js";
 
-// ForgeDetailer node branding — Forge family look (ForgeHub accent).
+// ForgePack node branding — neutral dark title/body.
 
-const THEME = { nodeColor: "#453a86", nodeBgColor: "#1c1530", width: 340 };
-const FORGE_NODES = new Set(["ForgeDetailer", "ForgeHiRes", "ForgeRIFE", "ForgeUpscale", "ForgeVideoResolution", "ForgeSampler"]);
+const THEME = { nodeColor: "#1d1d1d", nodeBgColor: "#2a2a2a", width: 340 };
+const FORGE_NODES = new Set(["ForgeDetailer", "ForgeHiRes", "ForgeRIFE", "ForgeUpscale", "ForgeSampler"]);
 
 app.registerExtension({
     name: "ForgePack.BrandColors",
@@ -28,12 +28,3 @@ app.registerExtension({
         };
     },
 });
-
-const STYLE_ID = "pvr-node-styles";
-if (!document.getElementById(STYLE_ID)) {
-    const link = document.createElement("link");
-    link.id = STYLE_ID;
-    link.rel = "stylesheet";
-    link.href = new URL("../css/pvr_nodes.css", import.meta.url).href;
-    document.head.appendChild(link);
-}
