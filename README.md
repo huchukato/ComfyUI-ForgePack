@@ -2,6 +2,12 @@
 
 # ComfyUI-ForgePack
 
+[![ComfyUI](https://img.shields.io/badge/ComfyUI-Extension-blue?logo=comfyui&style=for-the-badge)](https://github.com/comfyanonymous/ComfyUI)
+[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
+[![Version](https://img.shields.io/github/v/release/huchukato/ComfyUI-ForgePack?style=for-the-badge)](https://github.com/huchukato/ComfyUI-ForgePack/releases)
+[![Stars](https://img.shields.io/github/stars/huchukato/ComfyUI-ForgePack?style=for-the-badge&logo=github)](https://github.com/huchukato/ComfyUI-ForgePack)
+[![Issues](https://img.shields.io/github/issues/huchukato/ComfyUI-ForgePack?style=for-the-badge&logo=github)](https://github.com/huchukato/ComfyUI-ForgePack/issues)
+
 SAM3-based detailer, hi-res fix, frame interpolation and video upscale nodes for ComfyUI — each a single self-contained node (models picked from combo widgets, lazy-loaded internally). Replaces the FaceDetailer/Ultralytics pipeline and the TensorRT RIFE/Upscaler packs without Impact Pack, Impact Subpack, or any engine builds.
 
 ## Nodes
