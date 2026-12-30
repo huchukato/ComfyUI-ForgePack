@@ -28,6 +28,9 @@ class ForgeSampler:
             "optional": {
                 "latent": ("LATENT",),
                 "lora_stack": ("LORA_STACK",),
+                "model": ("MODEL",),
+                "clip": ("CLIP",),
+                "vae": ("VAE",),
             },
         }
 
@@ -38,8 +41,9 @@ class ForgeSampler:
 
     def generate(self, ckpt_name, positive_prompt, negative_prompt, width, height,
                  batch_size, steps, cfg, sampler_name, scheduler, denoise, clip_skip, seed,
-                 latent=None, lora_stack=None):
-        model, clip, vae = nodes.CheckpointLoaderSimple().load_checkpoint(ckpt_name)
+                 latent=None, lora_stack=None, model=None, clip=None, vae=None):
+        if model is None or clip is None or vae is None:
+            model, clip, vae = nodes.CheckpointLoaderSimple().load_checkpoint(ckpt_name)
         for lora_name, strength_model, strength_clip in lora_stack or []:
             model, clip = nodes.LoraLoader().load_lora(model, clip, lora_name, strength_model, strength_clip)
         if clip_skip != -1:
@@ -49,7 +53,8 @@ class ForgeSampler:
 
         if latent is None:
             device = comfy.model_management.intermediate_device()
-            latent = {"samples": torch.zeros([batch_size, 4, height // 8, width // 8], device=device)}
+            channels = getattr(getattr(model, "latent_format", None), "latent_channels", 4)
+            latent = {"samples": torch.zeros([batch_size, channels, height // 8, width // 8], device=device)}
 
         sampled = nodes.common_ksampler(model, seed, steps, cfg, sampler_name,
                                         scheduler, positive, negative, latent, denoise=denoise)[0]
