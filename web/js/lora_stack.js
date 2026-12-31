@@ -153,6 +153,15 @@ app.registerExtension({
             };
             render();
 
+            // onNodeCreated fires before configure() applies saved properties —
+            // re-render once the workflow data lands or saved rows look lost
+            const origConfigure = node.configure?.bind(node);
+            node.configure = function (info) {
+                const r = origConfigure?.(info);
+                render();
+                return r;
+            };
+
             const widget = node.addDOMWidget("loras_ui", "forge_lora_stack", root, {
                 getMinHeight: () => contentHeight(getRows(node)),
                 getMaxHeight: () => contentHeight(getRows(node)),
