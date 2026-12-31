@@ -2,6 +2,7 @@ import torch
 
 import folder_paths
 import comfy.model_management
+import comfy.sample
 import comfy.samplers
 import nodes
 
@@ -55,6 +56,9 @@ class ForgeSampler:
             device = comfy.model_management.intermediate_device()
             channels = getattr(getattr(model, "latent_format", None), "latent_channels", 4)
             latent = {"samples": torch.zeros([batch_size, channels, height // 8, width // 8], device=device)}
+        else:
+            latent = latent.copy()
+            latent["samples"] = comfy.sample.fix_empty_latent_channels(model, latent["samples"])
 
         sampled = nodes.common_ksampler(model, seed, steps, cfg, sampler_name,
                                         scheduler, positive, negative, latent, denoise=denoise)[0]
