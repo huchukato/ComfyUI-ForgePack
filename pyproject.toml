@@ -1,7 +1,7 @@
 [project]
 name = "ComfyUI-ForgePack"
 description = "SAM3-based detailer and hi-res fix nodes for ComfyUI — detect faces, eyes and hands with the core SAM3 model, then re-render each region at higher detail and paste it back. No Impact Pack, no Ultralytics."
-version = "0.1.4"
+version = "0.1.5"
 license = {file = "LICENSE"}
 dependencies = []
 

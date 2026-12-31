@@ -149,6 +149,8 @@ class ForgeDetailer:
         sam3, sam3_clip = _load_sam3(sam3_model)
         cond = _encode_prompt(sam3_clip, prompt)
 
+        if image.ndim == 5:
+            image = image.reshape(-1, image.shape[-3], image.shape[-2], image.shape[-1])
         B, H, W, _ = image.shape
         out_image = image.clone()
         out_mask = torch.zeros((B, H, W), dtype=torch.float32, device=image.device)
@@ -195,9 +197,13 @@ class ForgeDetailer:
 
                 latent = {"samples": vae.encode(crop_rs)}
                 latent["noise_mask"] = mask_rs.reshape((-1, 1, rh, rw))
+                if latent["samples"].ndim == 5:
+                    latent["noise_mask"] = latent["noise_mask"].unsqueeze(2)
                 sampled = nodes.common_ksampler(model, seed + region_idx, steps, cfg, sampler_name,
                                                 scheduler, positive, negative, latent, denoise=denoise)[0]
                 refined = vae.decode(sampled["samples"])
+                if refined.ndim == 5:
+                    refined = refined.reshape(-1, refined.shape[-3], refined.shape[-2], refined.shape[-1])
                 if refined.shape[1] != ch or refined.shape[2] != cw:
                     refined = _resize_pixels(refined, cw, ch)
 

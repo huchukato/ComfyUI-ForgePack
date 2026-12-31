@@ -58,6 +58,8 @@ class ForgeHiRes:
             vae = vae or pipe["vae"]
             positive = positive or pipe["positive"]
             negative = negative or pipe["negative"]
+        if image.ndim == 5:
+            image = image.reshape(-1, image.shape[-3], image.shape[-2], image.shape[-1])
         B, H, W, _ = image.shape
         nw = max(8, round(W * scale / 8) * 8)
         nh = max(8, round(H * scale / 8) * 8)
@@ -79,4 +81,7 @@ class ForgeHiRes:
 
         sampled = nodes.common_ksampler(model, seed, steps, cfg, sampler_name,
                                         scheduler, positive, negative, latent, denoise=denoise)[0]
-        return (vae.decode(sampled["samples"]),)
+        images = vae.decode(sampled["samples"])
+        if images.ndim == 5:
+            images = images.reshape(-1, images.shape[-3], images.shape[-2], images.shape[-1])
+        return (images,)
