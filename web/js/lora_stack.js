@@ -75,8 +75,10 @@ const injectCss = () => {
 const buildRow = (node, row, rows, names, rerender) => {
     const el = document.createElement("div");
     el.className = "forge-ls row" + (row.on ? "" : " off");
+    el.style.cssText = "display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:6px;";
 
     const sel = document.createElement("select");
+    sel.style.cssText = "flex:1 1 auto;min-width:0;";
     const opts = row.name && !names.includes(row.name) ? [row.name, ...names] : names;
     if (!opts.includes(row.name)) sel.classList.add("missing");
     for (const n of opts) {
@@ -90,6 +92,7 @@ const buildRow = (node, row, rows, names, rerender) => {
 
     const str = document.createElement("input");
     str.className = "str";
+    str.style.cssText = "flex:0 0 56px;width:56px;";
     str.type = "number";
     str.step = "0.05";
     str.value = row.strength ?? 1;
@@ -97,6 +100,7 @@ const buildRow = (node, row, rows, names, rerender) => {
 
     const tog = document.createElement("label");
     tog.className = "tog";
+    tog.style.cssText = "flex:0 0 30px;position:relative;width:30px;height:16px;";
     const tglIn = document.createElement("input");
     tglIn.type = "checkbox";
     tglIn.checked = !!row.on;
@@ -106,6 +110,7 @@ const buildRow = (node, row, rows, names, rerender) => {
 
     const del = document.createElement("button");
     del.className = "del";
+    del.style.cssText = "flex:0 0 auto;";
     del.textContent = "×";
     del.onclick = () => { rows.splice(rows.indexOf(row), 1); setRows(node, rows); rerender(); };
 
